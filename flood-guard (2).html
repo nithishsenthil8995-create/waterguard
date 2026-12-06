@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Flood Guard – Rainfall, Flood and Inundation Alerts</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=IBM+Plex+Sans:wght@400;500&display=swap">
+<style>
+:root{--bg:#e9eff1;--panel:#f7fafb;--ink:#10252d;--mute:#4d6670;--line:#c5d3d8;--water:#1c6fa6;--deep:#0b3d63;--g:#2e8b57;--y:#d9a21b;--o:#e2762d;--r:#c63a2b;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d1a20;--panel:#14262e;--ink:#e6f0f3;--mute:#9bb2bb;--line:#26404b;--water:#4fa8e0;--deep:#7cc0ee}}
+:root[data-theme="dark"]{--bg:#0d1a20;--panel:#14262e;--ink:#e6f0f3;--mute:#9bb2bb;--line:#26404b;--water:#4fa8e0;--deep:#7cc0ee}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.6 "IBM Plex Sans",system-ui,sans-serif}
+h1,h2,h3{font-family:"Bricolage Grotesque",system-ui,sans-serif;line-height:1.1;margin:0}
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+header{border-bottom:1px solid var(--line);background:var(--panel)}
+header .wrap{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding-top:12px;padding-bottom:12px}
+header b{font:800 21px "Bricolage Grotesque",sans-serif}
+nav a{display:inline-block;padding:6px 12px;border-radius:20px;color:var(--mute);text-decoration:none;font-weight:500;font-size:15px}
+nav a.on{background:var(--deep);color:var(--panel)}nav a:focus-visible,button:focus-visible,select:focus-visible{outline:2px solid var(--water);outline-offset:2px}
+.page{display:none;padding:28px 0 48px}.page.on{display:block}
+h1{font-size:clamp(32px,5.5vw,56px);font-weight:800;letter-spacing:-.02em;max-width:15em}
+h2{font-size:clamp(26px,4vw,36px);font-weight:800}
+.lead{color:var(--mute);max-width:44em;margin:10px 0 22px;font-size:17px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px}
+.grid{display:grid;gap:16px}.g3{grid-template-columns:repeat(3,minmax(0,1fr))}.g4{grid-template-columns:repeat(4,minmax(0,1fr))}.g2{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}
+@media(max-width:820px){.g3,.g2{grid-template-columns:1fr}.g4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+canvas{width:100%;height:auto;display:block;border-radius:6px}
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:0 0 16px}
+select,button{font:500 15px "IBM Plex Sans",sans-serif;padding:9px 12px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+button.pri{background:var(--deep);color:var(--panel);border-color:var(--deep)}
+.big{font:800 40px "Bricolage Grotesque",sans-serif}.mute{color:var(--mute);font-size:14px}
+.badge{display:inline-block;padding:3px 10px;border-radius:14px;color:#fff;font-weight:500;font-size:14px}
+.day{cursor:pointer;border-top:5px solid var(--line)}.day.sel{outline:2px solid var(--water)}
+.banner{padding:16px;border-radius:10px;color:#fff;margin-bottom:16px}.banner b{display:block;font:800 24px "Bricolage Grotesque",sans-serif}
+ul{margin:8px 0 0;padding-left:20px}li{margin:4px 0}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:520px}th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);font-size:15px}th{color:var(--mute);font-weight:500}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin-top:8px}.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.msg{color:var(--mute);font-size:14px;margin-top:8px}
+footer{padding:20px 0 40px;color:var(--mute);font-size:13px;border-top:1px solid var(--line)}
+
+body{background:radial-gradient(1200px 500px at 85% -10%,rgba(28,143,181,.18),transparent 60%),var(--bg);min-height:100vh}
+header{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--panel) 82%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+header b::before{content:"";display:inline-block;width:14px;height:20px;margin-right:8px;background:linear-gradient(160deg,#4fc3f7,#0b5d94);border-radius:50% 50% 50% 50%/65% 65% 38% 38%;vertical-align:-2px}
+nav a{transition:background .2s,color .2s}nav a:hover{background:var(--line)}nav a.on{background:linear-gradient(135deg,#0b5d94,#1c8fb5);color:#fff}
+.card{border-radius:16px;box-shadow:0 8px 28px rgba(11,61,99,.08);border-color:color-mix(in srgb,var(--line) 70%,transparent)}
+h2{margin-bottom:2px}
+.page.on{animation:in .35s ease both}@keyframes in{from{opacity:0;transform:translateY(8px)}}
+.hero{position:relative;overflow:hidden;border-radius:24px;padding:60px 36px 110px;color:#fff;background:radial-gradient(600px 300px at 80% 10%,rgba(120,220,255,.35),transparent 70%),linear-gradient(135deg,#041d38,#0a4a77 55%,#1a89b0);margin-bottom:-60px;box-shadow:0 20px 50px rgba(4,29,56,.35)}
+.hero-in{position:relative;z-index:2;max-width:640px}
+.hero h1{color:#fff}.hero .lead{color:rgba(255,255,255,.85)}
+.pill{display:inline-block;padding:5px 14px;border-radius:20px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);font-size:14px;margin-bottom:16px}
+.cta{display:flex;gap:12px;flex-wrap:wrap;margin:6px 0 26px}
+.btn{display:inline-block;padding:12px 22px;border-radius:30px;font-weight:500;text-decoration:none;transition:transform .2s,box-shadow .2s}
+.btn:hover{transform:translateY(-2px)}.btn:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.btn.main{background:#fff;color:#0a4a77;box-shadow:0 8px 20px rgba(0,0,0,.25)}.btn.ghost{border:1px solid rgba(255,255,255,.5);color:#fff}
+.chips{display:flex;gap:12px;flex-wrap:wrap}.chips div{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);border-radius:14px;padding:10px 16px}
+.chips b{display:block;font:800 22px "Bricolage Grotesque",sans-serif}.chips span{font-size:13px;opacity:.8}
+.wave{position:absolute;left:0;bottom:-1px;width:100%;height:70px;z-index:2}
+.drops{position:absolute;inset:0;z-index:1;pointer-events:none}
+.drops i{position:absolute;top:-30px;width:2px;height:26px;border-radius:2px;background:linear-gradient(transparent,rgba(190,235,255,.7));animation:fall linear infinite}
+@keyframes fall{to{transform:translateY(520px)}}
+@media(prefers-reduced-motion:reduce){.drops i,.page.on{animation:none}}
+.feat{position:relative;z-index:3;padding:0 8px}
+.feature{display:block;text-decoration:none;color:inherit;transition:transform .2s,box-shadow .2s}
+.feature:hover,.feature:focus-visible{transform:translateY(-4px);box-shadow:0 14px 34px rgba(11,61,99,.16)}
+.ico{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;font-size:24px;background:color-mix(in srgb,var(--a) 18%,transparent);margin-bottom:12px}
+.feature p{margin:6px 0 12px}.more{color:var(--water);font-weight:500}.more::after{content:" \2192"}
+button{transition:transform .15s,box-shadow .15s}button:hover{transform:translateY(-1px)}
+button.pri{background:linear-gradient(135deg,#0b5d94,#1c8fb5);border:0;color:#fff;box-shadow:0 6px 16px rgba(28,111,166,.35)}
+select{border-radius:20px}
+.big{background:linear-gradient(135deg,var(--deep),var(--water));-webkit-background-clip:text;background-clip:text;color:transparent}
+.day{border-top-width:6px;transition:transform .2s}.day:hover{transform:translateY(-3px)}.day.sel{outline:2px solid var(--water);box-shadow:0 12px 30px rgba(28,111,166,.22)}
+.banner{border-radius:16px;box-shadow:0 10px 26px rgba(0,0,0,.18)}
+canvas{border-radius:12px}
+.badge{box-shadow:0 2px 8px rgba(0,0,0,.18)}
+tr:hover td{background:color-mix(in srgb,var(--water) 6%,transparent)}
+</style>
+</head>
+<body>
+<header><div class="wrap"><b>Flood Guard</b>
+<nav aria-label="Pages"><a href="#home">Home</a><a href="#rainfall">Rainfall</a><a href="#flood">My location</a><a href="#dashboard">Dashboard</a></nav></div></header>
+
+<main class="wrap">
+<section class="page" id="home">
+<div class="hero"><div class="drops" aria-hidden="true"></div>
+<div class="hero-in"><span class="pill">72-hour rainfall and flood warnings</span>
+<h1>Know how much rain is coming, and where the water will stand.</h1>
+<p class="lead">Pick a city or share your location. Flood Guard forecasts rainfall, estimates how many millimetres of water will collect where you are, and warns you before streets flood.</p>
+<div class="cta"><a href="#flood" class="btn main">Check my area</a><a href="#rainfall" class="btn ghost">See rainfall forecast</a></div>
+<div class="chips"><div><b>72 h</b><span>forecast window</span></div><div><b>4 levels</b><span>Green to Red alerts</span></div><div><b>mm</b><span>standing water depth</span></div></div></div>
+<svg class="wave" viewBox="0 0 1440 80" preserveAspectRatio="none" aria-hidden="true"><path d="M0 40c240 50 480 50 720 20s480-30 720 10v10H0z" fill="var(--bg)"/></svg></div>
+<div class="grid g3 feat">
+<a class="card feature" href="#rainfall"><div class="ico" style="--a:#1c8fb5">&#127783;</div><h3>Rainfall</h3><p class="mute">Hourly and daily rain with IMD-style levels and clear cautions for each one.</p><span class="more">Open forecast</span></a>
+<a class="card feature" href="#flood"><div class="ico" style="--a:#e2762d">&#128205;</div><h3>My location</h3><p class="mute">Find yourself on the map and see how deep water may collect, in millimetres.</p><span class="more">Check my area</span></a>
+<a class="card feature" href="#dashboard"><div class="ico" style="--a:#2e8b57">&#128202;</div><h3>Dashboard</h3><p class="mute">Peak rain, peak water depth, live alerts and a comparison of eight cities.</p><span class="more">Open dashboard</span></a></div>
+<p class="msg">Forecast values in this demo are simulated from the place and date. A production version would feed in radar, satellite and rain-gauge data.</p>
+</section>
+
+<section class="page" id="rainfall">
+<h2>Rainfall forecast</h2><p class="lead">Next 72 hours for <b class="where"></b>.</p>
+<div class="bar"><select class="city" aria-label="City"></select><button class="loc">Use my location</button></div>
+<div class="grid g3" id="days"></div>
+<div class="card" style="margin-top:16px"><h3>Hourly rain, mm per hour</h3><canvas id="c1" width="760" height="230" role="img" aria-label="Hourly rainfall chart"></canvas>
+<div class="legend"><span><i style="background:var(--water);opacity:.45"></i>Light</span><span><i style="background:var(--water)"></i>Moderate</span><span><i style="background:var(--y)"></i>Heavy</span><span><i style="background:var(--o)"></i>Very heavy</span><span><i style="background:var(--r)"></i>Extreme</span></div></div>
+<div class="card" style="margin-top:16px" id="caut"></div>
+<div class="card scroll" style="margin-top:16px"><h3>Rainfall levels (24 hours)</h3><table><tr><th>Level</th><th>Rain</th><th>Meaning</th></tr>
+<tr><td><span class="badge" style="background:var(--g)">Green</span></td><td>Under 64.5 mm</td><td>Normal rain, no flood risk</td></tr>
+<tr><td><span class="badge" style="background:var(--y)">Yellow</span></td><td>64.5–115.5 mm</td><td>Heavy rain, waterlogging on low roads</td></tr>
+<tr><td><span class="badge" style="background:var(--o)">Orange</span></td><td>115.6–204.4 mm</td><td>Very heavy rain, street flooding likely</td></tr>
+<tr><td><span class="badge" style="background:var(--r)">Red</span></td><td>Over 204.4 mm</td><td>Extremely heavy rain, severe flooding</td></tr></table></div>
+</section>
+
+<section class="page" id="flood">
+<h2>Flood and standing-water prediction</h2><p class="lead">Allow location access, or choose a city. Then tap the map to test any spot nearby.</p>
+<div class="bar"><button class="pri loc">Use my location</button><select class="city" aria-label="City"></select>
+<select id="land" aria-label="Area type"><option value=".9">Dense city</option><option value=".65" selected>Town</option><option value=".4">Farmland</option></select>
+<select id="drain" aria-label="Drainage"><option value="1.5">Poor drainage</option><option value="3" selected>Average drainage</option><option value="6">Good drainage</option></select></div>
+<div class="msg" id="lmsg"></div>
+<div class="grid g2" style="margin-top:10px">
+<div class="card"><canvas id="map" width="640" height="400" role="img" aria-label="Schematic flood map around the selected location"></canvas>
+<div class="legend"><span><i style="background:#8fbf7a"></i>Dry</span><span><i style="background:#9fd0ee"></i>Under 50 mm</span><span><i style="background:#4a97cf"></i>50–150 mm</span><span><i style="background:#1d5f99"></i>150–300 mm</span><span><i style="background:#0b2f57"></i>Over 300 mm</span></div>
+<div class="msg">Schematic terrain for the demo. A live build would use real map tiles and elevation data. Tap the map to move the marker.</div></div>
+<div><div class="banner" id="fb"><b id="fbt"></b><span id="fbx"></span></div>
+<div class="card"><div class="mute">Water likely to stand at the marker</div><div class="big" id="mm"></div>
+<div class="mute" id="fl"></div><div class="mute" id="fl2" style="margin-top:6px"></div></div>
+<div class="card" style="margin-top:16px"><h3>Water depth over 72 hours</h3><canvas id="c2" width="400" height="200"></canvas></div></div></div>
+</section>
+
+<section class="page" id="dashboard">
+<h2>Dashboard</h2><p class="lead">Live summary for <b class="where"></b>.</p>
+<div class="bar"><select class="city" aria-label="City"></select><button class="loc">Use my location</button></div>
+<div class="grid g4" id="kpi"></div>
+<div class="card" style="margin-top:16px"><h3>Rain (bars) and standing water (line), 72 hours</h3><canvas id="c3" width="900" height="250"></canvas></div>
+<div class="grid g2" style="margin-top:16px">
+<div class="card scroll"><h3>City comparison</h3><table id="cmp"></table></div>
+<div class="card"><h3>Active alerts</h3><ul id="feed"></ul></div></div>
+</section>
+</main>
+<div class="wrap"><footer>Flood Guard is a concept prototype. Figures are simulated for demonstration and must not be used for real safety decisions. Follow official IMD and local authority warnings.</footer></div>
+
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const CITIES={Coimbatore:[10.99,77.03],Chennai:[13.08,80.27],Mumbai:[19.08,72.88],Kolkata:[22.57,88.36],Bengaluru:[12.97,77.59],Kochi:[9.93,76.27],Delhi:[28.61,77.21],Guwahati:[26.14,91.74]};
+let S={name:'Coimbatore',lat:10.99,lon:77.03,mx:.5,my:.5,sel:0};
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+function rng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const day=Math.floor(Date.now()/864e5);
+function forecast(lat,lon){const r=rng(Math.floor(lat*100)*7919+Math.floor(lon*100)*104729+day);
+const f=.7+.9*Math.abs(Math.sin(lat*.7+lon*.3)),a=[];
+const st=[0,1,2].map(()=>({c:r()*72,w:2+r()*6,p:f*(4+r()*r()*55)}));
+for(let h=0;h<72;h++){let v=r()<.2?r()*.8:0;st.forEach(s=>v+=s.p*Math.exp(-Math.pow((h-s.c)/s.w,2)));a.push(+v.toFixed(1))}return a}
+const sum=(a,i,j)=>a.slice(i,j).reduce((x,y)=>x+y,0);
+function lv(r){return r<64.5?{n:'Green',c:'--g',t:'No flood risk expected.',a:['Normal activity is fine.','Keep an eye on the forecast.']}
+:r<115.6?{n:'Yellow',c:'--y',t:'Waterlogging likely on low-lying roads.',a:['Avoid underpasses and low roads.','Drive slowly and keep lights on.','Move vehicles away from drains.']}
+:r<204.5?{n:'Orange',c:'--o',t:'Street flooding and house entry likely.',a:['Prepare to move valuables upstairs.','Charge phones and keep a torch ready.','Avoid travel unless necessary.','Do not walk or drive through moving water.']}
+:{n:'Red',c:'--r',t:'Severe flooding. Risk to life.',a:['Move to higher ground or a shelter now.','Switch off mains power.','Call emergency services on 112 if trapped.','Do not enter floodwater.']}}
+function pond(rain,k,drain,low){let w=0;return rain.map(r=>w=Math.max(0,w+r*k*low-drain))}
+function lowAt(e){return Math.min(1.8,Math.max(.5,1+(.5-e)*1.2))}
+const ec=(x,y)=>{const u=x,v=y,r=.5+.14*Math.sin(u*9+S.lat)+.05*Math.sin(u*21);return Math.min(1,Math.abs(v-r)*1.7+.12+.08*Math.sin(u*17+v*11+S.lon)+.06*Math.sin(u*7-v*19))};
+function state(){const rain=forecast(S.lat,S.lon),k=+$('#land').value,d=+$('#drain').value,low=lowAt(ec(S.mx,S.my));
+const p=pond(rain,k,d,low);return{rain,p,peak:Math.max(...p),k,d,low,days:[0,1,2].map(i=>sum(rain,i*24,i*24+24))}}
+function pl(m){return m<10?{t:'No standing water',c:'--g',x:'Surface stays mostly dry.'}:m<50?{t:'Puddles',c:'--g',x:'Minor ponding, shoes wet.'}:m<150?{t:'Waterlogging',c:'--y',x:'Ankle-deep water on roads. Two-wheelers at risk.'}:m<300?{t:'Flooding',c:'--o',x:'Knee-deep water. Cars may stall.'}:{t:'Severe inundation',c:'--r',x:'Waist-deep water. Evacuate if told to.'}}
+function chart(cv,bars,line,max){const x=cv.getContext('2d'),W=cv.width,H=cv.height,p=26;x.clearRect(0,0,W,H);
+const ink=css('--mute');x.fillStyle=ink;x.strokeStyle=css('--line');x.font='12px sans-serif';
+for(let i=0;i<=4;i++){const y=H-p-(H-2*p)*i/4;x.beginPath();x.moveTo(p+6,y);x.lineTo(W,y);x.stroke();x.fillText(Math.round(max*i/4),0,y+4)}
+const bw=(W-p-10)/72;
+if(bars)bars.forEach((v,i)=>{x.fillStyle=v<2.5?css('--water')+'73':v<7.6?css('--water'):v<15.6?css('--y'):v<35.5?css('--o'):css('--r');const h=(H-2*p)*Math.min(v,max)/max;x.fillRect(p+8+i*bw,H-p-h,bw-1,h)});
+if(line){x.strokeStyle=css('--deep');x.lineWidth=2.5;x.beginPath();line.forEach((v,i)=>{const X=p+8+i*bw+bw/2,Y=H-p-(H-2*p)*Math.min(v,max)/max;i?x.lineTo(X,Y):x.moveTo(X,Y)});x.stroke();x.lineWidth=1}
+x.fillStyle=ink;[0,24,48,72].forEach(h=>x.fillText(h?'+'+h+'h':'now',p+8+Math.min(h,70)*bw-8,H-8))}
+function badge(l){return `<span class="badge" style="background:var(${l.c})">${l.n}</span>`}
+function render(){const s=state(),worst=lv(Math.max(...s.days));
+$$('.where').forEach(e=>e.textContent=S.name+' ('+S.lat.toFixed(2)+', '+S.lon.toFixed(2)+')');
+$$('.city').forEach(e=>e.value=CITIES[S.name]?S.name:'');
+$('#days').innerHTML=s.days.map((r,i)=>{const l=lv(r);return `<div class="card day ${i==S.sel?'sel':''}" data-i="${i}" style="border-top-color:var(${l.c})"><div class="mute">${['Today','Tomorrow','Day after'][i]}</div><div class="big">${r.toFixed(0)} mm</div>${badge(l)}<div class="mute" style="margin-top:6px">${l.t}</div></div>`}).join('');
+$$('.day').forEach(e=>e.onclick=()=>{S.sel=+e.dataset.i;render()});
+const sl=lv(s.days[S.sel]);$('#caut').innerHTML=`<h3>Cautions for ${['today','tomorrow','the day after'][S.sel]}: ${sl.n}</h3><ul>${sl.a.map(t=>`<li>${t}</li>`).join('')}</ul>`;
+chart($('#c1'),s.rain,null,Math.max(20,Math.ceil(Math.max(...s.rain)/10)*10));
+// flood
+const m=s.peak,f=pl(m);$('#mm').textContent=Math.round(m)+' mm';$('#fb').style.background=`linear-gradient(135deg,var(${f.c}),color-mix(in srgb,var(${f.c}) 60%,#000))`;$('#fbt').textContent=f.t;$('#fbx').textContent=f.x;
+const hr=s.p.findIndex(v=>v==m);$('#fl').textContent=m<10?'No inundation expected in 72 hours.':'Peak expected in about '+hr+' hours.';
+$('#fl2').textContent=s.low>1.15?'This spot is low-lying, so water collects faster.':s.low<.85?'This spot is on higher ground.':'This spot is at average height.';
+chart($('#c2'),null,s.p,Math.max(60,Math.ceil(m/50)*50));
+drawMap(s);
+// dashboard
+const k=[['Peak rain',Math.max(...s.rain).toFixed(0)+' mm/hr',''],['Heaviest day',Math.max(...s.days).toFixed(0)+' mm',badge(worst)],['Peak standing water',Math.round(m)+' mm',`<span class="mute">${f.t}</span>`],['Time to peak',m<10?'None':hr+' hours','']];
+$('#kpi').innerHTML=k.map(a=>`<div class="card"><div class="mute">${a[0]}</div><div class="big" style="font-size:30px">${a[1]}</div>${a[2]}</div>`).join('');
+chart($('#c3'),s.rain,s.p,Math.max(60,Math.ceil(Math.max(m,Math.max(...s.rain))/50)*50));
+let rows='<tr><th>City</th><th>Max 24h rain</th><th>Peak water</th><th>Level</th></tr>';
+Object.entries(CITIES).forEach(([n,c])=>{const r=forecast(c[0],c[1]),d=[0,1,2].map(i=>sum(r,i*24,i*24+24)),pp=Math.max(...pond(r,s.k,s.d,1));rows+=`<tr><td>${n}</td><td>${Math.max(...d).toFixed(0)} mm</td><td>${Math.round(pp)} mm</td><td>${badge(lv(Math.max(...d)))}</td></tr>`});
+$('#cmp').innerHTML=rows;
+const al=[];s.days.forEach((r,i)=>{const l=lv(r);if(l.n!='Green')al.push(`<b>${l.n}</b> on ${['today','tomorrow','the day after'][i]}: ${r.toFixed(0)} mm expected. ${l.t}`)});
+if(m>=50)al.push(`<b>Waterlogging</b>: up to ${Math.round(m)} mm of standing water at your marker around hour ${hr}.`);
+$('#feed').innerHTML=al.length?al.map(t=>`<li>${t}</li>`).join(''):'<li>No active alerts. Conditions are normal.</li>'}
+function drawMap(s){const cv=$('#map'),x=cv.getContext('2d'),N=40,M=25,C=16;const base=s.low;
+for(let j=0;j<M;j++)for(let i=0;i<N;i++){const e=ec(i/N,j/M),ratio=lowAt(e)/base,d=s.peak*ratio;
+let col='#8fbf7a';if(d>=10)col=d<50?'#9fd0ee':d<150?'#4a97cf':d<300?'#1d5f99':'#0b2f57';else col=`hsl(${95+e*20},35%,${72-e*20}%)`;
+x.fillStyle=col;x.fillRect(i*C,j*C,C,C)}
+x.strokeStyle='rgba(11,61,99,.5)';x.lineWidth=3;x.beginPath();for(let i=0;i<=N;i++){const u=i/N,r=.5+.14*Math.sin(u*9+S.lat)+.05*Math.sin(u*21);i?x.lineTo(i*C,r*M*C):x.moveTo(0,r*M*C)}x.stroke();
+const X=S.mx*cv.width,Y=S.my*cv.height;x.fillStyle='#c63a2b';x.strokeStyle='#fff';x.lineWidth=3;x.beginPath();x.arc(X,Y,9,0,7);x.fill();x.stroke()}
+$('#map').addEventListener('click',e=>{const r=e.target.getBoundingClientRect();S.mx=(e.clientX-r.left)/r.width;S.my=(e.clientY-r.top)/r.height;render()});
+$$('.city').forEach(e=>{e.innerHTML='<option value="" disabled>Your location</option>'+Object.keys(CITIES).map(n=>`<option>${n}</option>`).join('');e.onchange=()=>{S.name=e.value;[S.lat,S.lon]=CITIES[S.name];S.mx=S.my=.5;render()}});
+$$('.loc').forEach(b=>b.onclick=()=>{const m=$('#lmsg');m.textContent='Finding your location…';
+if(!navigator.geolocation){m.textContent='This browser cannot share location. Choose a city instead.';return}
+navigator.geolocation.getCurrentPosition(p=>{S.name='Your location';S.lat=p.coords.latitude;S.lon=p.coords.longitude;S.mx=S.my=.5;m.textContent='Using your location.';render()},
+()=>{m.textContent='Location was blocked or unavailable. Choose a city, or open this page directly in your browser and allow location access.'},{timeout:10000})});
+['#land','#drain'].forEach(i=>$(i).onchange=render);
+function route(){const h=(location.hash||'#home').slice(1);const id=['home','rainfall','flood','dashboard'].includes(h)?h:'home';
+$$('.page').forEach(p=>p.classList.toggle('on',p.id==id));$$('nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')=='#'+id));render()}
+(function(){const d=$('.drops');for(let i=0;i<46;i++){const e=document.createElement('i');e.style.left=(Math.random()*100)+'%';e.style.animationDuration=(.9+Math.random()*1.1)+'s';e.style.animationDelay=(-Math.random()*2)+'s';e.style.opacity=.3+Math.random()*.6;d.appendChild(e)}})();
+addEventListener('hashchange',route);matchMedia('(prefers-color-scheme:dark)').addEventListener('change',render);route();
+</script>
+</body>
+</html>
